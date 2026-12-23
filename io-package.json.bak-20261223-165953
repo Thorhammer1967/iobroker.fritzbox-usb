@@ -1,0 +1,84 @@
+{
+  "common": {
+    "name": "fritzbox-usb",
+    "version": "0.1.1",
+    "title": "FRITZ!Box USB-Fernanschluss Bridge",
+    "desc": {
+      "en": "Exposes a USB device connected to the FRITZ!Box USB-Fernanschluss (AURA) as a local TCP port. Based on novag/ha-fritzbox-usb-bridge (MIT).",
+      "de": "Stellt ein USB-Gerät am FRITZ!Box USB-Fernanschluss (AURA) als lokalen TCP-Port bereit. Basierend auf novag/ha-fritzbox-usb-bridge (MIT)."
+    },
+    "authors": [
+      "Thorhammer1967 <junk-alles@t-online.de>"
+    ],
+    "keywords": ["fritzbox", "usb", "remote", "aura", "zigbee", "zwave", "tcp", "bridge"],
+    "licenseInformation": { "license": "MIT", "type": "free" },
+    "platform": "Javascript/Node.js",
+    "mode": "daemon",
+    "type": "hardware",
+    "compact": false,
+    "materialize": false,
+    "icon": "fritzbox-usb.png",
+    "enabled": false,
+    "readme": "https://github.com/Thorhammer1967/iobroker.fritzbox-usb/blob/main/README.md",
+    "loglevel": "info",
+    "messagebox": false,
+    "subscribe": false,
+    "restartAdapters": [],
+    "stopBeforeUpdate": true,
+    "connectionType": "lan",
+    "dataSource": "push",
+    "tier": 3,
+    "adminUI": { "config": "json", "custom": false },
+    "jsonConfig": true,
+    "native": {
+      "box": "192.168.178.1",
+      "user": "",
+      "password": "",
+      "vid": "10c4",
+      "pid": "ea60",
+      "serial": "",
+      "listenPort": 9100,
+      "baud": 115200
+    }
+  },
+  "native": {},
+  "instanceObjects": [
+    {
+      "_id": "info",
+      "type": "channel",
+      "common": { "name": "Info" },
+      "native": {}
+    },
+    {
+      "_id": "info.connection",
+      "type": "state",
+      "common": { "name": "Bridge verbunden", "type": "boolean", "role": "indicator.connected", "read": true, "write": false, "def": false },
+      "native": {}
+    },
+    {
+      "_id": "info.status",
+      "type": "state",
+      "common": { "name": "Status", "type": "string", "role": "text", "read": true, "write": false, "def": "" },
+      "native": {}
+    },
+    {
+      "_id": "info.rxBytes",
+      "type": "state",
+      "common": { "name": "Empfangene Bytes", "type": "number", "role": "value", "read": true, "write": false, "def": 0, "unit": "B" },
+      "native": {}
+    },
+    {
+      "_id": "info.txBytes",
+      "type": "state",
+      "common": { "name": "Gesendete Bytes", "type": "number", "role": "value", "read": true, "write": false, "def": 0, "unit": "B" },
+      "native": {}
+    },
+    {
+      "_id": "info.client",
+      "type": "state",
+      "common": { "name": "TCP-Client verbunden", "type": "boolean", "role": "indicator.connected", "read": true, "write": false, "def": false },
+      "native": {}
+    }
+  ],
+  "objects": []
+}

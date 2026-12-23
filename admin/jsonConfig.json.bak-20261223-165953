@@ -1,0 +1,25 @@
+{
+  "i18n": true,
+  "type": "tabs",
+  "items": [
+    {
+      "type": "tab",
+      "label": "FRITZ!Box USB-Fernanschluss",
+      "items": [
+        {
+          "type": "panel",
+          "items": [
+            { "type": "text", "attr": "box", "label": "FRITZ!Box IP-Adresse", "xs": 12, "sm": 6, "md": 4 },
+            { "type": "text", "attr": "user", "label": "Benutzername", "xs": 12, "sm": 6, "md": 4 },
+            { "type": "password", "attr": "password", "label": "Passwort", "xs": 12, "sm": 6, "md": 4 },
+            { "type": "text", "attr": "vid", "label": "USB Vendor-ID (hex, z.B. 10c4)", "xs": 12, "sm": 6, "md": 4 },
+            { "type": "text", "attr": "pid", "label": "USB Product-ID (hex, z.B. ea60)", "xs": 12, "sm": 6, "md": 4 },
+            { "type": "text", "attr": "serial", "label": "Seriennummer (optional, leer = egal)", "xs": 12, "sm": 6, "md": 4 },
+            { "type": "number", "attr": "listenPort", "label": "Lokaler TCP-Port (fuer z.B. Zigbee2MQTT)", "xs": 12, "sm": 6, "md": 4, "min": 1, "max": 65535 },
+            { "type": "number", "attr": "baud", "label": "Baudrate", "xs": 12, "sm": 6, "md": 4, "min": 1200, "max": 3000000 }
+          ]
+        }
+      ]
+    }
+  ]
+}
