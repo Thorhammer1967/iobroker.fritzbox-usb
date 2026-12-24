@@ -3,7 +3,7 @@
 Stellt ein USB-Gerät am **FRITZ!Box USB-Fernanschluss** (AURA-Protokoll) als **lokalen TCP-Port** bereit.
 Damit kann z. B. Zigbee2MQTT, Z-Wave JS UI oder deCONZ einen Zigbee/Z-Wave-Stick nutzen, der direkt an der FRITZ!Box hängt.
 
-Basierend auf [novag/ha-fritzbox-usb-bridge](https://github.com/novag/ha-fritzbox-usb-bridge) (MIT License, Copyright 2026 Hendrik / novag).
+Hersteller: [AVM FRITZ!Box](https://avm.de/produkte/fritzbox/) — USB-Fernanschluss (AURA). Basierend auf [novag/ha-fritzbox-usb-bridge](https://github.com/novag/ha-fritzbox-usb-bridge) (MIT License, Copyright 2026 Hendrik / novag).
 
 ## Voraussetzungen
 
