@@ -29,7 +29,7 @@
     "type": "hardware",
     "compact": false,
     "materialize": false,
-    "icon": "fritzbox-usb.png",
+    "icon": "fritzbox-usb.svg",
     "enabled": false,
     "readme": "https://github.com/Thorhammer1967/iobroker.fritzbox-usb/blob/main/README.md",
     "loglevel": "info",
@@ -73,7 +73,8 @@
         "en": "npm publish retry (staged version conflict)",
         "de": "npm Publish erneut (Staging-Konflikt)"
       }
-    }
+    },
+    "extIcon": "https://raw.githubusercontent.com/Thorhammer1967/iobroker.fritzbox-usb/master/admin/fritzbox-usb.svg"
   },
   "native": {},
   "instanceObjects": [
