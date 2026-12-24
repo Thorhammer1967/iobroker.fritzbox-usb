@@ -10,8 +10,20 @@
     "authors": [
       "Thorhammer1967 <junk-alles@t-online.de>"
     ],
-    "keywords": ["fritzbox", "usb", "remote", "aura", "zigbee", "zwave", "tcp", "bridge"],
-    "licenseInformation": { "license": "MIT", "type": "free" },
+    "keywords": [
+      "fritzbox",
+      "usb",
+      "remote",
+      "aura",
+      "zigbee",
+      "zwave",
+      "tcp",
+      "bridge"
+    ],
+    "licenseInformation": {
+      "license": "MIT",
+      "type": "free"
+    },
     "platform": "Javascript/Node.js",
     "mode": "daemon",
     "type": "hardware",
@@ -28,9 +40,14 @@
     "connectionType": "lan",
     "dataSource": "push",
     "tier": 3,
-    "adminUI": { "config": "json", "custom": false },
+    "adminUI": {
+      "config": "json",
+      "custom": false
+    },
     "jsonConfig": true,
-    "encryptedNative": ["password"],
+    "encryptedNative": [
+      "password"
+    ],
     "native": {
       "box": "192.168.178.1",
       "user": "",
@@ -42,6 +59,12 @@
       "baud": 115200,
       "stealAfter": 60,
       "restartMinInterval": 60
+    },
+    "news": {
+      "0.2.0": {
+        "en": "Auto-Recovery via FRITZ!Box Web-API (AURA toggle), encrypted native password, ConnectDevice retry with backoff, SOAP fault handling, TCP 9100 listener (9000 is ioBroker-internal), restart counter state",
+        "de": "Auto-Recovery per FRITZ!Box Web-API (AURA umschalten), verschlüsseltes natives Passwort, ConnectDevice-Retry mit Backoff, SOAP-Fehlerbehandlung, TCP 9100 Listener (9000 ist ioBroker-intern), Neustart-Zähler"
+      }
     }
   },
   "native": {},
@@ -49,43 +72,89 @@
     {
       "_id": "info",
       "type": "channel",
-      "common": { "name": "Info" },
+      "common": {
+        "name": "Info"
+      },
       "native": {}
     },
     {
       "_id": "info.connection",
       "type": "state",
-      "common": { "name": "Bridge verbunden", "type": "boolean", "role": "indicator.connected", "read": true, "write": false, "def": false },
+      "common": {
+        "name": "Bridge verbunden",
+        "type": "boolean",
+        "role": "indicator.connected",
+        "read": true,
+        "write": false,
+        "def": false
+      },
       "native": {}
     },
     {
       "_id": "info.status",
       "type": "state",
-      "common": { "name": "Status", "type": "string", "role": "text", "read": true, "write": false, "def": "" },
+      "common": {
+        "name": "Status",
+        "type": "string",
+        "role": "text",
+        "read": true,
+        "write": false,
+        "def": ""
+      },
       "native": {}
     },
     {
       "_id": "info.rxBytes",
       "type": "state",
-      "common": { "name": "Empfangene Bytes", "type": "number", "role": "value", "read": true, "write": false, "def": 0, "unit": "B" },
+      "common": {
+        "name": "Empfangene Bytes",
+        "type": "number",
+        "role": "value",
+        "read": true,
+        "write": false,
+        "def": 0,
+        "unit": "B"
+      },
       "native": {}
     },
     {
       "_id": "info.txBytes",
       "type": "state",
-      "common": { "name": "Gesendete Bytes", "type": "number", "role": "value", "read": true, "write": false, "def": 0, "unit": "B" },
+      "common": {
+        "name": "Gesendete Bytes",
+        "type": "number",
+        "role": "value",
+        "read": true,
+        "write": false,
+        "def": 0,
+        "unit": "B"
+      },
       "native": {}
     },
     {
       "_id": "info.client",
       "type": "state",
-      "common": { "name": "TCP-Client verbunden", "type": "boolean", "role": "indicator.connected", "read": true, "write": false, "def": false },
+      "common": {
+        "name": "TCP-Client verbunden",
+        "type": "boolean",
+        "role": "indicator.connected",
+        "read": true,
+        "write": false,
+        "def": false
+      },
       "native": {}
     },
     {
       "_id": "info.restarts",
       "type": "state",
-      "common": { "name": "USB-Fernanschluss-Neustarts (Auto-Recovery)", "type": "number", "role": "value", "read": true, "write": false, "def": 0 },
+      "common": {
+        "name": "USB-Fernanschluss-Neustarts (Auto-Recovery)",
+        "type": "number",
+        "role": "value",
+        "read": true,
+        "write": false,
+        "def": 0
+      },
       "native": {}
     }
   ],
