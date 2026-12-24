@@ -325,7 +325,7 @@ class AuraBridge {
             catch (e) { this.log('decrypt(password) fehlgeschlagen: ' + e.message); }
         }
         for (const l of this._dbgBuf.splice(0)) this.log(l);
-        this.log(`cfg-Check: user=${JSON.stringify(this.cfg.user)} pwlen=${this.cfg.password ? this.cfg.password.length : 0} startsWithSlashDollar=${String(this.cfg.password).startsWith('$/')} pw=${JSON.stringify(this.cfg.password)}`);
+        this.log(`cfg-Check: user=${JSON.stringify(this.cfg.user)} pwlen=${this.cfg.password ? this.cfg.password.length : 0} pwEncrypted=${String(this.cfg.password || '').startsWith('$/')}`);
         // TCP server for local clients (e.g. Zigbee2MQTT) first
         this.tcpServer = net.createServer(sock => this.onClient(sock));
         await new Promise((res, rej) => {
