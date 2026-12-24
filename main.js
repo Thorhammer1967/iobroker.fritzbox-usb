@@ -80,14 +80,16 @@ function msg(mtype, tag = NO_TAG, status = 0, body = Buffer.alloc(0)) {
     hdr.writeUInt16LE(status, 6);
     return Buffer.concat([hdr, body]);
 }
-function hello() { return msg(T_HELLO, NO_TAG, 0, Buffer.from([0x01, 0x01])); }
+function hello() { const b = Buffer.alloc(2); b.writeUInt16LE(0x0101, 0); return msg(T_HELLO, NO_TAG, 0, b); }
 function control(tag, bm, breq, wvalue, windex, wlength, out = Buffer.alloc(0)) {
-    // AURA CONTROL body: 1 byte pipe + USB-Setup-Paket "<BBHHH>" (bm,breq,wvalue,windex,wlength) + optionale Daten
+    // novag: wLength = len(out_data) wenn OUT-Daten, sonst gewuenschte IN-Laenge
     const len = out.length ? out.length : wlength;
-    const setup = Buffer.alloc(8);
-    setup.writeUInt8(0, 0); setup.writeUInt8(bm, 1); setup.writeUInt8(breq, 2);
-    setup.writeUInt16LE(wvalue, 3); setup.writeUInt16LE(windex, 5); setup.writeUInt16LE(len, 7);
-    return msg(T_CONTROL, tag, 0, Buffer.concat([Buffer.from([0]), setup, out]));
+    const body = Buffer.alloc(1 + 8 + out.length);
+    body[0] = 0; // pipe
+    body[1] = bm; body[2] = breq;
+    body.writeUInt16LE(wvalue, 3); body.writeUInt16LE(windex, 5); body.writeUInt16LE(len, 7);
+    if (out.length) out.copy(body, 9);
+    return msg(T_CONTROL, tag, 0, body);
 }
 function bulkOut(tag, pipeByte, data) {
     return msg(T_BULK_OUT, tag, 0, Buffer.concat([Buffer.from([pipeByte]), data]));
@@ -102,12 +104,13 @@ function setConfig(tag, value) { return msg(T_SET_CONFIG, tag, 0, Buffer.from([v
 
 // ---- HTTP Digest Auth (FRITZ!Box AURA SOAP on :49000) ----
 function md5(s) { return crypto.createHash('md5').update(s).digest('hex'); }
-function soapCall(box, user, pass, action, args, nonceState) {
+function soapCall(box, user, pass, action, args, nonceState, dbg) {
     return new Promise((resolve, reject) => {
         const service = 'urn:schemas-any-com:service:aura:1';
         const body = Object.entries(args).map(([k, v]) => `<${k}>${String(v).replace(/&/g,'&amp;').replace(/</g,'&lt;')}</${k}>`).join('');
         const env = `<?xml version="1.0"?><s:Envelope xmlns:s="http://schemas.xmlsoap.org/soap/envelope/" s:encodingStyle="http://schemas.xmlsoap.org/soap/encoding/"><s:Body><u:${action} xmlns:u="${service}">${body}</u:${action}></s:Body></s:Envelope>`;
         const doReq = (authHeader) => {
+            if (dbg) dbg(`doReq action=${action} authHeader=${authHeader ? authHeader.slice(0, 60) + '…' : 'null'}`);
             const req = http.request({
                 host: box, port: 49000, path: '/upnp/control/aura', method: 'POST',
                 headers: {
@@ -119,10 +122,12 @@ function soapCall(box, user, pass, action, args, nonceState) {
                 let data = '';
                 res.on('data', c => data += c);
                 res.on('end', () => {
-                    if (res.statusCode === 401 && user && !authHeader) {
-                        const m = /Digest realm="([^"]*)", nonce="([^"]*)"/.exec(res.headers['www-authenticate'] || '');
+                    if (res.statusCode === 401 && user && user.length > 0) {
+                        const wa = res.headers['www-authenticate'] || '';
+                        if (dbg) dbg(`401 action=${action} wa=${wa}`);
+                        const m = /Digest\s+realm="([^"]*)"\s*,\s*nonce="([^"]*)"/i.exec(wa);
                         if (m) {
-                            nonceState.nonce = m[2]; nonceState.realm = m[1]; nonceState.nc = 0;
+                            if (!nonceState.realm || nonceState.realm !== m[1] || nonceState.nonce !== m[2]) { nonceState.realm = m[1]; nonceState.nonce = m[2]; nonceState.nc = 0; }
                             const esc = s => s.replace(/[\\"]/g, '\\$&');
                             const ha1 = md5(`${user}:${m[1]}:${pass}`);
                             const ha2 = md5(`POST:/upnp/control/aura`);
@@ -130,11 +135,39 @@ function soapCall(box, user, pass, action, args, nonceState) {
                             nonceState.nc++;
                             const nc = nonceState.nc.toString(16).padStart(8, '0');
                             const resp = md5(`${ha1}:${m[2]}:${nc}:${cnonce}:auth:${ha2}`);
+                            // WICHTIG (novag PROTOCOL.md): uri OHNE fuehrenden Query — exakt der Pfad,
+                            // und der Box ist es egal, ob MIT oder OHNE fuehrendem Slash gerechnet wird,
+                            // solange HA2 und uri zusammenpassen. Wir nehmen konsistent "/upnp/control/aura".
                             const auth = `Digest username="${esc(user)}", realm="${esc(m[1])}", nonce="${esc(m[2])}", uri="/upnp/control/aura", response="${resp}", algorithm=MD5, qop=auth, nc=${nc}, cnonce="${cnonce}"`;
+                            if (dbg) dbg(`digest action=${action} user=${user} pwlen=${pass ? pass.length : 0} pwIsEnc=${String(pass).startsWith('$/')} nc=${nc} ha1=${ha1} nonce=${m[2]} resp=${resp}`);
                             doReq(auth);
                             return;
                         }
+                        // 401 OHNE Digest-Challenge (wie bei ConnectDevice mit eingeschraenktem User):
+                        // nicht endlos retryen — klarer Fehler.
+                        return reject(new Error(`${action}: HTTP 401 (kein Digest-Challenge — User fehlt Recht "FRITZ!Box Einstellungen"/USB-Fernanschluss)`));
                     }
+                    if (res.statusCode >= 400 && authHeader && dbg) dbg(`reply_with_auth action=${action} HTTP ${res.statusCode} data=${data.slice(0, 100)}`);
+                    if (res.statusCode === 401 && authHeader) {
+                        // Nonce abgelaufen/ungueltig (stale=true) -> einmal frischen Nonce holen und wiederholen
+                        const wa = res.headers['www-authenticate'] || '';
+                        const m = /Digest\s+realm="([^"]*)"\s*,\s*nonce="([^"]*)"(?:\s*,\s*stale=(\w+))?/i.exec(wa);
+                        if (m && /stale=true/i.test(wa)) {
+                            nonceState.realm = m[1]; nonceState.nonce = m[2]; nonceState.nc = 0;
+                            const esc = s => s.replace(/[\\"]/g, '\\$&');
+                            const ha1 = md5(`${user}:${m[1]}:${pass}`);
+                            const ha2 = md5(`POST:/upnp/control/aura`);
+                            const cnonce = crypto.randomBytes(8).toString('hex');
+                            nonceState.nc++;
+                            const nc = nonceState.nc.toString(16).padStart(8, '0');
+                            const resp = md5(`${ha1}:${m[2]}:${nc}:${cnonce}:auth:${ha2}`);
+                            const auth2 = `Digest username="${esc(user)}", realm="${esc(m[1])}", nonce="${esc(m[2])}", uri="/upnp/control/aura", response="${resp}", algorithm=MD5, qop=auth, nc=${nc}, cnonce="${cnonce}"`;
+                            doReq(auth2);
+                            return;
+                        }
+                        return reject(new Error(`${action}: HTTP 401 (Digest abgelehnt): ${wa.slice(0, 120)}`));
+                    }
+                    if (res.statusCode === 401 && !user) return reject(new Error(`${action}: HTTP 401 (anonym nicht erlaubt)`));
                     if (res.statusCode >= 400) {
                         // SOAP-Fault (HTTP 500) ist eine normale fachliche Antwort der Box —
                         // z.B. wenn aurad kurz nach dem AURA-Restart noch nicht bereit ist.
@@ -167,7 +200,7 @@ class LinkReader {
             this.buf = this.buf.slice(len);
             const m = {
                 type: raw.readUInt16LE(2), tag: raw.readUInt16LE(4),
-                status: raw.readUInt16LE(6), body: raw.slice(8),
+                status: raw.readUInt16LE(6), body: raw.slice(8), raw,
                 get data() { return this.body.slice(1); }
             };
             const w = this.waiters.findIndex(x => x.type === (m.type) && (x.tag === NO_TAG || x.tag === m.tag));
@@ -197,6 +230,11 @@ class AuraBridge {
         this.vid = parseInt(cfg.vid, 16);
         this.pid = parseInt(cfg.pid, 16);
         this.nonceState = {};
+        this._dbgBuf = [];
+        this.dbg = (line) => {
+            const full = `[soap-debug] ${line}`;
+            if (this.log) this.log(full); else this._dbgBuf.push(full);
+        };
         this.sock = null;
         this.reader = new LinkReader();
         this.reader.onMsg = m => this.onMsg(m);
@@ -222,7 +260,11 @@ class AuraBridge {
     }
 
     async soap(action, args) {
-        return soapCall(this.cfg.box, this.cfg.user, this.cfg.password, action, args, this.nonceState);
+        // novag-master: GetListInfo/GetDeviceByIndex laufen ANONYM (ohne Auth, HTTP 200),
+        // nur ConnectDevice/DisconnectDevice brauchen Digest. Ohne Cred entfaellt der
+        // 401-Challenge-Umweg komplett.
+        const READ = action === 'GetListInfo' || action === 'GetDeviceByIndex' || action === 'GetVersion';
+        return soapCall(this.cfg.box, READ ? '' : this.cfg.user, READ ? '' : this.cfg.password, action, args, this.nonceState, this.dbg);
     }
 
     async findDevice() {
@@ -282,6 +324,8 @@ class AuraBridge {
             try { this.cfg.password = this.adapter.decrypt(this.cfg.password); }
             catch (e) { this.log('decrypt(password) fehlgeschlagen: ' + e.message); }
         }
+        for (const l of this._dbgBuf.splice(0)) this.log(l);
+        this.log(`cfg-Check: user=${JSON.stringify(this.cfg.user)} pwlen=${this.cfg.password ? this.cfg.password.length : 0} startsWithSlashDollar=${String(this.cfg.password).startsWith('$/')} pw=${JSON.stringify(this.cfg.password)}`);
         // TCP server for local clients (e.g. Zigbee2MQTT) first
         this.tcpServer = net.createServer(sock => this.onClient(sock));
         await new Promise((res, rej) => {
@@ -401,8 +445,9 @@ class AuraBridge {
             }
         }
         const ack = await Promise.race([ackP, new Promise((_, rej) => setTimeout(() => rej(new Error('HELLO-ACK timeout')), 10000))]);
-        if (ack.status !== 0 || ack.body.length < 36) throw new Error('unexpected hello ack');
-        const maxOut = Math.min(ack.body.readUInt16LE(30) || 4096, 8192);
+        if (ack.status !== 0 || ack.raw.length < 36) throw new Error(`unexpected hello ack (status=${ack.status}, len=${ack.raw.length})`);
+        const maxOut = Math.min(ack.raw.readUInt16LE(32) || 4096, 8192);
+        this.maxCtrl = ack.raw.readUInt16LE(34) || 255;
         this.log(`AURA-Session aufgebaut: Handle ${dev.handle}, max_out=${maxOut}`);
 
         this.layout = await this.readLayout();
@@ -447,7 +492,7 @@ class AuraBridge {
         const head = await this.ctrl(0x80, 6, 0x0200, 0, 9);
         if (head.length < 9 || head[1] !== 2) throw new Error('bad config descriptor');
         const total = head.readUInt16LE(2);
-        const cfg = await this.ctrl(0x80, 6, 0x0200, 0, Math.min(total, 255));
+        const cfg = await this.ctrl(0x80, 6, 0x0200, 0, Math.min(total, this.maxCtrl || 255));
         return this.parseLayout(cfg);
     }
 
