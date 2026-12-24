@@ -1,34 +1,34 @@
 # ioBroker.fritzbox-usb
 
-Stellt ein USB-Gerät am **FRITZ!Box USB-Fernanschluss** (AURA-Protokoll) als **lokalen TCP-Port** bereit.
-Damit kann z. B. Zigbee2MQTT, Z-Wave JS UI oder deCONZ einen Zigbee/Z-Wave-Stick nutzen, der direkt an der FRITZ!Box hängt.
+Exposes a USB device connected to the **FRITZ!Box USB remote port** (AURA protocol) as a **local TCP port**.
+This allows e.g. Zigbee2MQTT, Z-Wave JS UI or deCONZ to use a Zigbee/Z-Wave stick that is plugged directly into the FRITZ!Box.
 
-Hersteller: [AVM FRITZ!Box](https://avm.de/produkte/fritzbox/) — USB-Fernanschluss (AURA). Basierend auf [novag/ha-fritzbox-usb-bridge](https://github.com/novag/ha-fritzbox-usb-bridge) (MIT License, Copyright 2026 Hendrik / novag).
+Manufacturer: [AVM FRITZ!Box](https://avm.de/produkte/fritzbox/) — USB remote port (AURA). Based on [novag/ha-fritzbox-usb-bridge](https://github.com/novag/ha-fritzbox-usb-bridge) (MIT License, Copyright 2026 Hendrik / novag).
 
-## Voraussetzungen
+## Requirements
 
-1. FRITZ!Box erreichbar (IP unter „FRITZ!Box IP-Adresse")
-2. Im FRITZ!Box-Menü: **Heimnetz → USB-Geräte → USB-Fernanschluss** aktivieren und das Gerät unter **„Andere (z. B. Scanner)“** freigeben
-3. ioBroker-Benutzer mit Rechten am FRITZ!Box (Benutzername + Passwort)
+1. FRITZ!Box reachable (IP in "FRITZ!Box IP address")
+2. In the FRITZ!Box menu: **Home Network → USB Devices → USB Remote Port** enable it and share the device under **"Other (e.g. scanner)"**
+3. ioBroker user with FRITZ!Box rights (username + password)
 
-## Konfiguration
+## Configuration
 
-| Feld | Bedeutung |
+| Field | Meaning |
 |---|---|
-| FRITZ!Box IP | z. B. `192.168.178.1` |
-| Benutzername / Passwort | FRITZ!Box-Benutzer mit USB-Fernanschluss-Recht |
-| Vendor-ID / Product-ID (hex) | z. B. `10c4` / `ea60` (Sonoff Zigbee 3.0) — im Gerätemanager oder `lsusb` ablesen |
-| Seriennummer | optional, leer = erstes passenden Gerät |
-| Lokaler TCP-Port | z. B. `9000` → in Zigbee2MQTT: `tcp://<iobroker-ip>:9000` |
-| Baudrate | meist `115200` |
+| FRITZ!Box IP | e.g. `192.168.178.1` |
+| Username / Password | FRITZ!Box user with USB remote port permission |
+| Vendor-ID / Product-ID (hex) | e.g. `10c4` / `ea60` (Sonoff Zigbee 3.0) — read from device manager or `lsusb` |
+| Serial number | optional, empty = first matching device |
+| Local TCP port | e.g. `9100` → in Zigbee2MQTT: `tcp://<iobroker-ip>:9100` |
+| Baud rate | usually `115200` |
 
-## Nutzung in Zigbee2MQTT
+## Usage in Zigbee2MQTT
 
 ```yaml
 serial:
-  port: tcp://192.168.178.66:9000
+  port: tcp://192.168.178.66:9100
 ```
 
-## Lizenz
+## License
 
-MIT — siehe [LICENSE](LICENSE). Protokoll-Implementierung based on novag/ha-fritzbox-usb-bridge.
+MIT — see [LICENSE](LICENSE). Protocol implementation based on novag/ha-fritzbox-usb-bridge.

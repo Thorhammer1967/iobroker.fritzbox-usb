@@ -40,7 +40,7 @@ class FritzWeb {
     async login() {
         const r1 = await httpReq({ host: this.base.split('//')[1], path: '/login_sid.lua?version=2', method: 'GET' });
         const m = /<Challenge>([^<]+)<\/Challenge>/.exec(r1.body);
-        if (!m || !m[1].startsWith('2$')) throw new Error('Box bietet kein PBKDF2-Login (version 2)');
+        if (!m || !m[1].startsWith('2$')) throw new Error('Box does not offer PBKDF2 login (version 2)');
         const [, iter1, salt1, iter2, salt2] = m[1].split('$');
         const h1 = crypto.pbkdf2Sync(this.password, Buffer.from(salt1, 'hex'), parseInt(iter1, 10), 32, 'sha256');
         const h2 = crypto.pbkdf2Sync(h1, Buffer.from(salt2, 'hex'), parseInt(iter2, 10), 32, 'sha256');
@@ -49,7 +49,7 @@ class FritzWeb {
         const sid = /<SID>([0-9a-f]+)<\/SID>/.exec(r2.body);
         if (!sid || /^0+$/.test(sid[1])) {
             const bt = /<BlockTime>(\d+)<\/BlockTime>/.exec(r2.body);
-            throw new Error(`Web-Login fehlgeschlagen: user=${JSON.stringify(this.user)} pwlen=${this.password ? this.password.length : 0} BlockTime=${bt ? bt[1] : '?'}`);
+            throw new Error(`Web login failed: user=${JSON.stringify(this.user)} pwlen=${this.password ? this.password.length : 0} BlockTime=${bt ? bt[1] : '?'}`);
         }
         this.sid = sid[1];
     }
@@ -145,7 +145,7 @@ function soapCall(box, user, pass, action, args, nonceState, dbg) {
                         }
                         // 401 OHNE Digest-Challenge (wie bei ConnectDevice mit eingeschraenktem User):
                         // nicht endlos retryen — klarer Fehler.
-                        return reject(new Error(`${action}: HTTP 401 (kein Digest-Challenge — User fehlt Recht "FRITZ!Box Einstellungen"/USB-Fernanschluss)`));
+                        return reject(new Error(`${action}: HTTP 401 (no digest challenge - user lacks permission "FRITZ!Box settings"/USB remote port)`));
                     }
                     if (res.statusCode >= 400 && authHeader && dbg) dbg(`reply_with_auth action=${action} HTTP ${res.statusCode} data=${data.slice(0, 100)}`);
                     if (res.statusCode === 401 && authHeader) {
@@ -167,7 +167,7 @@ function soapCall(box, user, pass, action, args, nonceState, dbg) {
                         }
                         return reject(new Error(`${action}: HTTP 401 (Digest abgelehnt): ${wa.slice(0, 120)}`));
                     }
-                    if (res.statusCode === 401 && !user) return reject(new Error(`${action}: HTTP 401 (anonym nicht erlaubt)`));
+                    if (res.statusCode === 401 && !user) return reject(new Error(`${action}: HTTP 401 (anonymous not allowed)`));
                     if (res.statusCode >= 400) {
                         // SOAP-Fault (HTTP 500) ist eine normale fachliche Antwort der Box —
                         // z.B. wenn aurad kurz nach dem AURA-Restart noch nicht bereit ist.
@@ -269,7 +269,7 @@ class AuraBridge {
 
     async findDevice() {
         const li = await this.soap('GetListInfo', {});
-        if (li && li._fault) throw new Error(`GetListInfo SOAP-Fault (aurad evtl. nicht bereit)`);
+        if (li && li._fault) throw new Error(`GetListInfo SOAP fault (aurad possibly not ready)`);
         const n = parseInt(li.NewNumber || '0', 10);
         const list = [];
         for (let i = 0; i < n; i++) list.push(await this.soap('GetDeviceByIndex', { NewIndex: i }));
@@ -292,10 +292,10 @@ class AuraBridge {
         const minGap = (Number(this.cfg.restartMinInterval) || 60) * 1000;
         const wait = this._lastRestart + minGap - Date.now();
         if (wait > 0) {
-            this.log(`Restart gewuenscht (${reason}), Rate-Limit: warte ${Math.round(wait / 1000)}s`);
+            this.log(`restart requested (${reason}), Rate-Limit: warte ${Math.round(wait / 1000)}s`);
             await new Promise(r => setTimeout(r, wait));
         }
-        this.log(`USB-Fernanschluss neu starten via Web-API: ${reason}`);
+        this.log(`restart USB remote port via web API: ${reason}`);
         this._lastRestart = Date.now();
         this.restarts++;
         this.adapter.setState('info.restarts', this.restarts, true);
@@ -322,7 +322,7 @@ class AuraBridge {
         this.stopped = false;
         if (this.cfg.password && this.cfg.password.startsWith('$/')) {
             try { this.cfg.password = this.adapter.decrypt(this.cfg.password); }
-            catch (e) { this.log('decrypt(password) fehlgeschlagen: ' + e.message); }
+            catch (e) { this.log('decrypt(password) failed: ' + e.message); }
         }
         for (const l of this._dbgBuf.splice(0)) this.log(l);
         this.log(`cfg-Check: user=${JSON.stringify(this.cfg.user)} pwlen=${this.cfg.password ? this.cfg.password.length : 0} pwEncrypted=${String(this.cfg.password || '').startsWith('$/')}`);
@@ -332,7 +332,14 @@ class AuraBridge {
             this.tcpServer.once('error', rej);
             this.tcpServer.listen(Number(this.cfg.listenPort) || 9100, '0.0.0.0', res);
         });
-        this.log(`lokaler TCP-Port ${Number(this.cfg.listenPort) || 9100} lauscht`);
+        this.log(`local TCP port ${Number(this.cfg.listenPort) || 9100} listening`);
+        // register the used TCP port with the controller (js-controller >= 8), must never block startup
+        try {
+            const port = Number(this.cfg.listenPort) || 9100;
+            if (this.adapter.supportsFeature && this.adapter.supportsFeature('CONTROLLER_USED_RESOURCES') && this.adapter.registerUsedResource) {
+                await this.adapter.registerUsedResource('tcpPort', { port, bind: '0.0.0.0' });
+            }
+        } catch (e) { this.log.warn(`registerUsedResource failed: ${e.message}`); }
         this.adapter.setState('info.connection', false, true);
         this.adapter.setState('info.client', false, true);
         this.connectLoop();
@@ -342,7 +349,7 @@ class AuraBridge {
         if (this.client) { try { this.client.destroy(); } catch (e) {} }
         this.client = sock;
         this.adapter.setState('info.client', true, true);
-        this.log(`TCP-Client verbunden: ${sock.remoteAddress}:${sock.remotePort}`);
+        this.log(`TCP-Client connected: ${sock.remoteAddress}:${sock.remotePort}`);
         sock.on('data', d => {
             this.stats.tx += d.length;
             this.flushStats('info.txBytes', 'tx');
@@ -354,7 +361,7 @@ class AuraBridge {
             }
         });
         sock.on('close', () => {
-            if (this.client === sock) { this.client = null; this.adapter.setState('info.client', false, true); this.log('TCP-Client getrennt'); }
+            if (this.client === sock) { this.client = null; this.adapter.setState('info.client', false, true); this.log('TCP client disconnected'); }
         });
         sock.on('error', () => {});
     }
@@ -367,11 +374,11 @@ class AuraBridge {
             try {
                 await this.session();
             } catch (e) {
-                if (!this.stopped) this.log(`Session beendet: ${e.message}`);
+                if (!this.stopped) this.log(`session ended: ${e.message}`);
             }
             if (!this.stopped) {
                 this.adapter.setState('info.connection', false, true);
-                this.adapter.setState('info.status', 'warte auf Gerät…', true);
+                this.adapter.setState('info.status', 'waiting for device...', true);
                 await new Promise(r => { this.reconnectTimer = setTimeout(r, 5000); });
             }
         }
@@ -383,12 +390,12 @@ class AuraBridge {
             dev = await this.findDevice();
         } catch (e) {
             // aurad antwortet nicht auf SOAP -> USB-Fernanschluss evtl. aus oder aurad gehaengt
-            this.adapter.setState('info.status', `SOAP-Fehler: ${e.message}`, true);
+            this.adapter.setState('info.status', `SOAP error: ${e.message}`, true);
             await this.restartAura(`aurad antwortet nicht (${e.message.slice(0, 60)})`);
             throw e;
         }
         if (dev.notFound) {
-            this.adapter.setState('info.status', 'USB-Gerät nicht an der Box gefunden', true);
+            this.adapter.setState('info.status', 'USB device not found on box', true);
             throw new Error('device not offered');
         }
         if (dev.status !== '0') {
@@ -406,10 +413,10 @@ class AuraBridge {
                     this._foreignSince = 0;
                     await this.restartAura(`Gerät ${Math.round(held)}s von ${dev.clientIp || '?'} belegt`);
                 } else {
-                    this.adapter.setState('info.status', `Gerät belegt von ${dev.clientIp || '?'}, Übernahme in ${Math.round(stealAfter - held)}s`, true);
+                    this.adapter.setState('info.status', `device in use by ${dev.clientIp || '?'},, takeover in ${Math.round(stealAfter - held)}s`, true);
                 }
             } else {
-                this.adapter.setState('info.status', `Gerät belegt (Status ${dev.status}, Client ${dev.clientIp || '?'})`, true);
+                this.adapter.setState('info.status', `device in use (status ${dev.status}, client ${dev.clientIp || '?'})`, true);
             }
             throw new Error('device in use');
         }
@@ -462,8 +469,8 @@ class AuraBridge {
         this.inPosted = 0;
         for (let i = 0; i < 4; i++) this.postIn();
         this.adapter.setState('info.connection', true, true);
-        this.adapter.setState('info.status', `verbunden: ${dev.name || 'USB-Gerät'} (${this.cfg.vid}:${this.cfg.pid})`, true);
-        this.log(`Bridge bereit auf Port ${Number(this.cfg.listenPort) || 9100}`);
+        this.adapter.setState('info.status', `connected: ${dev.name || 'USB device'} (${this.cfg.vid}:${this.cfg.pid})`, true);
+        this.log(`Bridge ready on port ${Number(this.cfg.listenPort) || 9100}`);
 
         // health monitor
         this.healthTimer = setInterval(() => this.healthCheck(), 10000);
@@ -570,7 +577,7 @@ class AuraBridge {
 
     teardown() {
         if (this.healthTimer) { clearInterval(this.healthTimer); this.healthTimer = null; }
-        if (this.reader) this.reader.rejectAll(new Error('AURA-Verbindung beendet'));
+        if (this.reader) this.reader.rejectAll(new Error('AURA connection closed'));
         if (this.sock) { try { this.sock.destroy(); } catch (e) {} this.sock = null; }
         this.adapter.setState('info.connection', false, true);
         // WICHTIG (novag aura_bridge.py): nach einem Verbindungsabbruch NIEMALS
@@ -597,7 +604,7 @@ function startAdapter(options = {}) {
         name: 'fritzbox-usb',
         ready: () => {
             bridge = new AuraBridge(adapter, adapter.config);
-            bridge.start().catch(e => adapter.log.error(`Startfehler: ${e.message}`));
+            bridge.start().catch(e => adapter.log.error(`start error: ${e.message}`));
         },
         unload: callback => { if (bridge) bridge.stop(); callback(); }
     }));

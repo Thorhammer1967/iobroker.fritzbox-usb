@@ -1,7 +1,7 @@
 {
   "common": {
     "name": "fritzbox-usb",
-    "version": "0.2.2",
+    "version": "0.3.0",
     "title": "FRITZ!Box USB-Fernanschluss Bridge",
     "desc": {
       "en": "Exposes a USB device connected to the FRITZ!Box USB-Fernanschluss (AURA) as a local TCP port. Based on novag/ha-fritzbox-usb-bridge (MIT).",
@@ -37,7 +37,7 @@
     "subscribe": false,
     "restartAdapters": [],
     "stopBeforeUpdate": true,
-    "connectionType": "lan",
+    "connectionType": "local",
     "dataSource": "push",
     "tier": 3,
     "adminUI": {
@@ -72,13 +72,18 @@
       "0.2.2": {
         "en": "npm publish retry (staged version conflict)",
         "de": "npm Publish erneut (Staging-Konflikt)"
+      },
+      "0.3.0": {
+        "en": "ioBroker review compliance: English log/status texts, i18n admin labels, connectionType=local, node>=22, registerUsedResource for TCP port, English README",
+        "de": "ioBroker-Review konform: englische Logs/Statustexte, i18n Admin-Labels, connectionType=local, node>=22, registerUsedResource für TCP-Port, englisches README"
       }
     },
     "extIcon": "https://raw.githubusercontent.com/Thorhammer1967/iobroker.fritzbox-usb/master/admin/fritzbox-usb.svg",
     "titleLang": {
       "en": "FRITZ!Box USB-Fernanschluss Bridge",
       "de": "FRITZ!Box USB-Fernanschluss Bridge"
-    }
+    },
+    "declareUsedResources": true
   },
   "native": {},
   "instanceObjects": [
@@ -94,7 +99,7 @@
       "_id": "info.connection",
       "type": "state",
       "common": {
-        "name": "Bridge verbunden",
+        "name": "Bridge connected",
         "type": "boolean",
         "role": "indicator.connected",
         "read": true,
@@ -120,7 +125,7 @@
       "_id": "info.rxBytes",
       "type": "state",
       "common": {
-        "name": "Empfangene Bytes",
+        "name": "Received bytes",
         "type": "number",
         "role": "value",
         "read": true,
@@ -134,7 +139,7 @@
       "_id": "info.txBytes",
       "type": "state",
       "common": {
-        "name": "Gesendete Bytes",
+        "name": "Sent bytes",
         "type": "number",
         "role": "value",
         "read": true,
@@ -148,9 +153,9 @@
       "_id": "info.client",
       "type": "state",
       "common": {
-        "name": "TCP-Client verbunden",
+        "name": "TCP client connected",
         "type": "boolean",
-        "role": "indicator.connected",
+        "role": "state",
         "read": true,
         "write": false,
         "def": false
@@ -161,7 +166,7 @@
       "_id": "info.restarts",
       "type": "state",
       "common": {
-        "name": "USB-Fernanschluss-Neustarts (Auto-Recovery)",
+        "name": "USB remote port restarts (auto-recovery)",
         "type": "number",
         "role": "value",
         "read": true,
