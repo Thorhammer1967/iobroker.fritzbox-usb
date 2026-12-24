@@ -104,8 +104,17 @@
         "zh-cn": "ioBroker review compliance: English log/status texts, i18n admin labels, connectionType=local, node>=22, registerUsedResource for TCP port, English README"
       },
       "0.4.0": {
-        "en": "Repository checker fixes: i18n translations (11 languages), full MIT license, GitHub workflow, package.json schema compliance, jsonConfig panel structure, node: requires, this.setTimeout/this.setInterval",
-        "de": "Repochecker-Fixes: i18n Übersetzungen (11 Sprachen), voller MIT-Text, GitHub Workflow, package.json Schema-konform, jsonConfig Panel-Struktur, node:-Requires, this.setTimeout/this.setInterval"
+        "en": "Repository checker fixes: i18n translations (11 languages), full MIT license, GitHub test-and-release workflow, package.json schema compliance, jsonConfig panel structure, node: requires, this.setTimeout/this.setInterval",
+        "de": "Repochecker-Fixes: i18n Übersetzungen (11 Sprachen), voller MIT-Text, GitHub Workflow, package.json Schema-konform, jsonConfig Panel-Struktur, node:-Requires, this.setTimeout/this.setInterval",
+        "ru": "Repository checker fixes: i18n translations (11 languages), full MIT license, GitHub test-and-release workflow, package.json schema compliance, jsonConfig panel structure, node: requires, this.setTimeout/this.setInterval",
+        "pt": "Repository checker fixes: i18n translations (11 languages), full MIT license, GitHub test-and-release workflow, package.json schema compliance, jsonConfig panel structure, node: requires, this.setTimeout/this.setInterval",
+        "nl": "Repository checker fixes: i18n translations (11 languages), full MIT license, GitHub test-and-release workflow, package.json schema compliance, jsonConfig panel structure, node: requires, this.setTimeout/this.setInterval",
+        "fr": "Repository checker fixes: i18n translations (11 languages), full MIT license, GitHub test-and-release workflow, package.json schema compliance, jsonConfig panel structure, node: requires, this.setTimeout/this.setInterval",
+        "it": "Repository checker fixes: i18n translations (11 languages), full MIT license, GitHub test-and-release workflow, package.json schema compliance, jsonConfig panel structure, node: requires, this.setTimeout/this.setInterval",
+        "es": "Repository checker fixes: i18n translations (11 languages), full MIT license, GitHub test-and-release workflow, package.json schema compliance, jsonConfig panel structure, node: requires, this.setTimeout/this.setInterval",
+        "pl": "Repository checker fixes: i18n translations (11 languages), full MIT license, GitHub test-and-release workflow, package.json schema compliance, jsonConfig panel structure, node: requires, this.setTimeout/this.setInterval",
+        "uk": "Repository checker fixes: i18n translations (11 languages), full MIT license, GitHub test-and-release workflow, package.json schema compliance, jsonConfig panel structure, node: requires, this.setTimeout/this.setInterval",
+        "zh-cn": "Repository checker fixes: i18n translations (11 languages), full MIT license, GitHub test-and-release workflow, package.json schema compliance, jsonConfig panel structure, node: requires, this.setTimeout/this.setInterval"
       }
     },
     "extIcon": "https://raw.githubusercontent.com/Thorhammer1967/iobroker.fritzbox-usb/master/admin/fritzbox-usb.svg",
