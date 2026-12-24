@@ -74,7 +74,11 @@
         "de": "npm Publish erneut (Staging-Konflikt)"
       }
     },
-    "extIcon": "https://raw.githubusercontent.com/Thorhammer1967/iobroker.fritzbox-usb/master/admin/fritzbox-usb.svg"
+    "extIcon": "https://raw.githubusercontent.com/Thorhammer1967/iobroker.fritzbox-usb/master/admin/fritzbox-usb.svg",
+    "titleLang": {
+      "en": "FRITZ!Box USB-Fernanschluss Bridge",
+      "de": "FRITZ!Box USB-Fernanschluss Bridge"
+    }
   },
   "native": {},
   "instanceObjects": [
