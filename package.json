@@ -1,6 +1,6 @@
 {
   "name": "iobroker.fritzbox-usb",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "FRITZ!Box USB-Fernanschluss (AURA) als lokaler TCP-Port — basierend auf novag/ha-fritzbox-usb-bridge (MIT)",
   "author": "Thorhammer1967 <junk-alles@t-online.de>",
   "license": "MIT",
@@ -9,7 +9,20 @@
     "@iobroker/adapter-core": "^3.0.0"
   },
   "devDependencies": {},
-  "repository": { "type": "git", "url": "https://github.com/Thorhammer1967/iobroker.fritzbox-usb" },
-  "keywords": ["iobroker", "fritzbox", "usb", "aura", "zigbee", "zwave", "bridge"],
-  "engines": { "node": ">=18" }
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Thorhammer1967/iobroker.fritzbox-usb"
+  },
+  "keywords": [
+    "iobroker",
+    "fritzbox",
+    "usb",
+    "aura",
+    "zigbee",
+    "zwave",
+    "bridge"
+  ],
+  "engines": {
+    "node": ">=18"
+  }
 }

@@ -1,7 +1,7 @@
 {
   "common": {
     "name": "fritzbox-usb",
-    "version": "0.2.0",
+    "version": "0.2.1",
     "title": "FRITZ!Box USB-Fernanschluss Bridge",
     "desc": {
       "en": "Exposes a USB device connected to the FRITZ!Box USB-Fernanschluss (AURA) as a local TCP port. Based on novag/ha-fritzbox-usb-bridge (MIT).",
@@ -64,6 +64,10 @@
       "0.2.0": {
         "en": "Auto-Recovery via FRITZ!Box Web-API (AURA toggle), encrypted native password, ConnectDevice retry with backoff, SOAP fault handling, TCP 9100 listener (9000 is ioBroker-internal), restart counter state",
         "de": "Auto-Recovery per FRITZ!Box Web-API (AURA umschalten), verschlüsseltes natives Passwort, ConnectDevice-Retry mit Backoff, SOAP-Fehlerbehandlung, TCP 9100 Listener (9000 ist ioBroker-intern), Neustart-Zähler"
+      },
+      "0.2.1": {
+        "en": "Republish after npm staged-version conflict resolved",
+        "de": "Erneutes Publish nach npm Staging-Konflikt"
       }
     }
   },
