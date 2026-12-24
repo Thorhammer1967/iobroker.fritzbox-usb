@@ -1,20 +1,26 @@
 {
   "name": "iobroker.fritzbox-usb",
   "version": "0.3.0",
-  "description": "FRITZ!Box USB-Fernanschluss (AURA) als lokaler TCP-Port — basierend auf novag/ha-fritzbox-usb-bridge (MIT)",
+  "description": "FRITZ!Box USB-Fernanschluss (AURA) als lokaler TCP-Port \u2014 basierend auf novag/ha-fritzbox-usb-bridge (MIT)",
   "author": "Thorhammer1967 <junk-alles@t-online.de>",
   "license": "MIT",
   "main": "main.js",
   "dependencies": {
-    "@iobroker/adapter-core": "^3.0.0"
+    "@iobroker/adapter-core": "^3.4.3"
   },
-  "devDependencies": {},
+  "devDependencies": {
+    "@iobroker/testing": "6.3.4",
+    "@iobroker/adapter-dev": "^2.0.0",
+    "@iobroker/eslint-config": "^2.3.4",
+    "@alcalzone/release-script": "^5.2.1",
+    "@types/node": ">=22"
+  },
   "repository": {
     "type": "git",
-    "url": "https://github.com/Thorhammer1967/iobroker.fritzbox-usb"
+    "url": "https://github.com/Thorhammer1967/iobroker.fritzbox-usb.git"
   },
   "keywords": [
-    "iobroker",
+    "ioBroker",
     "fritzbox",
     "usb",
     "aura",
@@ -24,5 +30,18 @@
   ],
   "engines": {
     "node": ">=22"
+  },
+  "files": [
+    "main.js",
+    "admin/",
+    "io-package.json",
+    "LICENSE",
+    "README.md"
+  ],
+  "scripts": {
+    "lint": "eslint .",
+    "test": "npm run test:package",
+    "test:package": "mocha test/package --exit",
+    "release": "release-script"
   }
 }

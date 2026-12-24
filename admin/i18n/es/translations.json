@@ -1,0 +1,12 @@
+{
+  "box": "Dirección IP FRITZ!Box",
+  "user": "Usuario",
+  "password": "Contraseña",
+  "vid": "USB Vendor-ID (hex, e.g. 10c4)",
+  "pid": "USB Product-ID (hex, e.g. ea60)",
+  "serial": "Serial number (optional, empty = any)",
+  "listenPort": "Local TCP port (e.g. for Zigbee2MQTT, default 9100)",
+  "baud": "Baud rate",
+  "stealAfter": "Take over device after (s, 0 = never)",
+  "restartMinInterval": "Min. interval between auto-restarts (s)"
+}

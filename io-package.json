@@ -2,10 +2,18 @@
   "common": {
     "name": "fritzbox-usb",
     "version": "0.3.0",
-    "title": "FRITZ!Box USB-Fernanschluss Bridge",
     "desc": {
-      "en": "Exposes a USB device connected to the FRITZ!Box USB-Fernanschluss (AURA) as a local TCP port. Based on novag/ha-fritzbox-usb-bridge (MIT).",
-      "de": "Stellt ein USB-Gerät am FRITZ!Box USB-Fernanschluss (AURA) als lokalen TCP-Port bereit. Basierend auf novag/ha-fritzbox-usb-bridge (MIT)."
+      "en": "Exposes a USB device connected to the FRITZ!Box USB remote port (AURA) as a local TCP port. Based on novag/ha-fritzbox-usb-bridge (MIT).",
+      "de": "Stellt ein USB-Gerät am FRITZ!Box USB-Fernanschluss (AURA) als lokalen TCP-Port bereit. Basierend auf novag/ha-fritzbox-usb-bridge (MIT).",
+      "ru": "Exposes a USB device connected to the FRITZ!Box USB remote port (AURA) as a local TCP port. Based on novag/ha-fritzbox-usb-bridge (MIT).",
+      "pt": "Exposes a USB device connected to the FRITZ!Box USB remote port (AURA) as a local TCP port. Based on novag/ha-fritzbox-usb-bridge (MIT).",
+      "nl": "Exposes a USB device connected to the FRITZ!Box USB remote port (AURA) as a local TCP port. Based on novag/ha-fritzbox-usb-bridge (MIT).",
+      "fr": "Exposes a USB device connected to the FRITZ!Box USB remote port (AURA) as a local TCP port. Based on novag/ha-fritzbox-usb-bridge (MIT).",
+      "it": "Exposes a USB device connected to the FRITZ!Box USB remote port (AURA) as a local TCP port. Based on novag/ha-fritzbox-usb-bridge (MIT).",
+      "es": "Exposes a USB device connected to the FRITZ!Box USB remote port (AURA) as a local TCP port. Based on novag/ha-fritzbox-usb-bridge (MIT).",
+      "pl": "Exposes a USB device connected to the FRITZ!Box USB remote port (AURA) as a local TCP port. Based on novag/ha-fritzbox-usb-bridge (MIT).",
+      "uk": "Exposes a USB device connected to the FRITZ!Box USB remote port (AURA) as a local TCP port. Based on novag/ha-fritzbox-usb-bridge (MIT).",
+      "zh-cn": "Exposes a USB device connected to the FRITZ!Box USB remote port (AURA) as a local TCP port. Based on novag/ha-fritzbox-usb-bridge (MIT)."
     },
     "authors": [
       "Thorhammer1967 <junk-alles@t-online.de>"
@@ -34,56 +42,93 @@
     "readme": "https://github.com/Thorhammer1967/iobroker.fritzbox-usb/blob/main/README.md",
     "loglevel": "info",
     "messagebox": false,
-    "subscribe": false,
     "restartAdapters": [],
     "stopBeforeUpdate": true,
     "connectionType": "local",
     "dataSource": "push",
     "tier": 3,
     "adminUI": {
-      "config": "json",
-      "custom": false
-    },
-    "jsonConfig": true,
-    "encryptedNative": [
-      "password"
-    ],
-    "native": {
-      "box": "192.168.178.1",
-      "user": "",
-      "password": "",
-      "vid": "10c4",
-      "pid": "ea60",
-      "serial": "",
-      "listenPort": 9100,
-      "baud": 115200,
-      "stealAfter": 60,
-      "restartMinInterval": 60
+      "config": "json"
     },
     "news": {
       "0.2.0": {
-        "en": "Auto-Recovery via FRITZ!Box Web-API (AURA toggle), encrypted native password, ConnectDevice retry with backoff, SOAP fault handling, TCP 9100 listener (9000 is ioBroker-internal), restart counter state",
-        "de": "Auto-Recovery per FRITZ!Box Web-API (AURA umschalten), verschlüsseltes natives Passwort, ConnectDevice-Retry mit Backoff, SOAP-Fehlerbehandlung, TCP 9100 Listener (9000 ist ioBroker-intern), Neustart-Zähler"
+        "en": "Auto-recovery via FRITZ!Box web API (AURA toggle), encrypted native password, ConnectDevice retry with backoff, SOAP fault handling, TCP 9100 listener (9000 is ioBroker-internal), restart counter",
+        "de": "Auto-Recovery per FRITZ!Box Web-API (AURA), verschlüsseltes Passwort, ConnectDevice-Retry, SOAP-Fehlerbehandlung, TCP 9100 (9000 ist ioBroker-intern), Neustart-Zähler",
+        "ru": "Auto-recovery via FRITZ!Box web API (AURA toggle), encrypted native password, ConnectDevice retry with backoff, SOAP fault handling, TCP 9100 listener (9000 is ioBroker-internal), restart counter",
+        "pt": "Auto-recovery via FRITZ!Box web API (AURA toggle), encrypted native password, ConnectDevice retry with backoff, SOAP fault handling, TCP 9100 listener (9000 is ioBroker-internal), restart counter",
+        "nl": "Auto-recovery via FRITZ!Box web API (AURA toggle), encrypted native password, ConnectDevice retry with backoff, SOAP fault handling, TCP 9100 listener (9000 is ioBroker-internal), restart counter",
+        "fr": "Auto-recovery via FRITZ!Box web API (AURA toggle), encrypted native password, ConnectDevice retry with backoff, SOAP fault handling, TCP 9100 listener (9000 is ioBroker-internal), restart counter",
+        "it": "Auto-recovery via FRITZ!Box web API (AURA toggle), encrypted native password, ConnectDevice retry with backoff, SOAP fault handling, TCP 9100 listener (9000 is ioBroker-internal), restart counter",
+        "es": "Auto-recovery via FRITZ!Box web API (AURA toggle), encrypted native password, ConnectDevice retry with backoff, SOAP fault handling, TCP 9100 listener (9000 is ioBroker-internal), restart counter",
+        "pl": "Auto-recovery via FRITZ!Box web API (AURA toggle), encrypted native password, ConnectDevice retry with backoff, SOAP fault handling, TCP 9100 listener (9000 is ioBroker-internal), restart counter",
+        "uk": "Auto-recovery via FRITZ!Box web API (AURA toggle), encrypted native password, ConnectDevice retry with backoff, SOAP fault handling, TCP 9100 listener (9000 is ioBroker-internal), restart counter",
+        "zh-cn": "Auto-recovery via FRITZ!Box web API (AURA toggle), encrypted native password, ConnectDevice retry with backoff, SOAP fault handling, TCP 9100 listener (9000 is ioBroker-internal), restart counter"
       },
       "0.2.1": {
-        "en": "Republish after npm staged-version conflict resolved",
-        "de": "Erneutes Publish nach npm Staging-Konflikt"
+        "en": "npm publish retry (staged-version conflict resolved)",
+        "de": "npm Publish erneut (Staging-Konflikt gelöst)",
+        "ru": "npm publish retry (staged-version conflict resolved)",
+        "pt": "npm publish retry (staged-version conflict resolved)",
+        "nl": "npm publish retry (staged-version conflict resolved)",
+        "fr": "npm publish retry (staged-version conflict resolved)",
+        "it": "npm publish retry (staged-version conflict resolved)",
+        "es": "npm publish retry (staged-version conflict resolved)",
+        "pl": "npm publish retry (staged-version conflict resolved)",
+        "uk": "npm publish retry (staged-version conflict resolved)",
+        "zh-cn": "npm publish retry (staged-version conflict resolved)"
       },
       "0.2.2": {
-        "en": "npm publish retry (staged version conflict)",
-        "de": "npm Publish erneut (Staging-Konflikt)"
+        "en": "npm publish retry (staged-version conflict resolved)",
+        "de": "npm Publish erneut (Staging-Konflikt gelöst)",
+        "ru": "npm publish retry (staged-version conflict resolved)",
+        "pt": "npm publish retry (staged-version conflict resolved)",
+        "nl": "npm publish retry (staged-version conflict resolved)",
+        "fr": "npm publish retry (staged-version conflict resolved)",
+        "it": "npm publish retry (staged-version conflict resolved)",
+        "es": "npm publish retry (staged-version conflict resolved)",
+        "pl": "npm publish retry (staged-version conflict resolved)",
+        "uk": "npm publish retry (staged-version conflict resolved)",
+        "zh-cn": "npm publish retry (staged-version conflict resolved)"
       },
       "0.3.0": {
         "en": "ioBroker review compliance: English log/status texts, i18n admin labels, connectionType=local, node>=22, registerUsedResource for TCP port, English README",
-        "de": "ioBroker-Review konform: englische Logs/Statustexte, i18n Admin-Labels, connectionType=local, node>=22, registerUsedResource für TCP-Port, englisches README"
+        "de": "ioBroker-Review konform: englische Logs/Statustexte, i18n Admin-Labels, connectionType=local, node>=22, registerUsedResource für TCP-Port, englisches README",
+        "ru": "ioBroker review compliance: English log/status texts, i18n admin labels, connectionType=local, node>=22, registerUsedResource for TCP port, English README",
+        "pt": "ioBroker review compliance: English log/status texts, i18n admin labels, connectionType=local, node>=22, registerUsedResource for TCP port, English README",
+        "nl": "ioBroker review compliance: English log/status texts, i18n admin labels, connectionType=local, node>=22, registerUsedResource for TCP port, English README",
+        "fr": "ioBroker review compliance: English log/status texts, i18n admin labels, connectionType=local, node>=22, registerUsedResource for TCP port, English README",
+        "it": "ioBroker review compliance: English log/status texts, i18n admin labels, connectionType=local, node>=22, registerUsedResource for TCP port, English README",
+        "es": "ioBroker review compliance: English log/status texts, i18n admin labels, connectionType=local, node>=22, registerUsedResource for TCP port, English README",
+        "pl": "ioBroker review compliance: English log/status texts, i18n admin labels, connectionType=local, node>=22, registerUsedResource for TCP port, English README",
+        "uk": "ioBroker review compliance: English log/status texts, i18n admin labels, connectionType=local, node>=22, registerUsedResource for TCP port, English README",
+        "zh-cn": "ioBroker review compliance: English log/status texts, i18n admin labels, connectionType=local, node>=22, registerUsedResource for TCP port, English README"
       }
     },
     "extIcon": "https://raw.githubusercontent.com/Thorhammer1967/iobroker.fritzbox-usb/master/admin/fritzbox-usb.svg",
     "titleLang": {
-      "en": "FRITZ!Box USB-Fernanschluss Bridge",
-      "de": "FRITZ!Box USB-Fernanschluss Bridge"
+      "en": "FRITZ!Box USB remote port bridge",
+      "de": "FRITZ!Box USB-Fernanschluss Bridge",
+      "ru": "FRITZ!Box USB remote port bridge",
+      "pt": "FRITZ!Box USB remote port bridge",
+      "nl": "FRITZ!Box USB remote port bridge",
+      "fr": "FRITZ!Box USB remote port bridge",
+      "it": "FRITZ!Box USB remote port bridge",
+      "es": "FRITZ!Box USB remote port bridge",
+      "pl": "FRITZ!Box USB remote port bridge",
+      "uk": "FRITZ!Box USB remote port bridge",
+      "zh-cn": "FRITZ!Box USB remote port bridge"
     },
-    "declareUsedResources": true
+    "declareUsedResources": true,
+    "dependencies": [
+      {
+        "js-controller": ">=6.0.11"
+      }
+    ],
+    "globalDependencies": [
+      {
+        "admin": ">=7.6.20"
+      }
+    ]
   },
   "native": {},
   "instanceObjects": [
@@ -176,5 +221,8 @@
       "native": {}
     }
   ],
-  "objects": []
+  "objects": [],
+  "encryptedNative": [
+    "password"
+  ]
 }

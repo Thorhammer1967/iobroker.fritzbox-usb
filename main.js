@@ -5,9 +5,9 @@
 'use strict';
 
 const utils = require('@iobroker/adapter-core');
-const net = require('net');
-const crypto = require('crypto');
-const http = require('http');
+const net = require('node:net');
+const crypto = require('node:crypto');
+const http = require('node:http');
 const AURA_PORT = 2066;
 const T_HELLO = 0x0300, T_CONTROL = 0x0401, T_BULK_OUT = 0x0402, T_BULK_IN = 0x0403;
 const T_EP_RESET = 0x0406, T_SET_CONFIG = 0x0305;
@@ -212,7 +212,7 @@ class LinkReader {
         return new Promise((resolve, reject) => {
             const w = { type, tag, resolve, reject };
             this.waiters.push(w);
-            w.timer = setTimeout(() => {
+            w.timer = this.setTimeout(() => {
                 const i = this.waiters.indexOf(w);
                 if (i >= 0) { this.waiters.splice(i, 1); reject(new Error(`AURA timeout type=0x${type.toString(16)} tag=0x${tag.toString(16)}`)); }
             }, timeoutMs);
@@ -293,7 +293,7 @@ class AuraBridge {
         const wait = this._lastRestart + minGap - Date.now();
         if (wait > 0) {
             this.log(`restart requested (${reason}), Rate-Limit: warte ${Math.round(wait / 1000)}s`);
-            await new Promise(r => setTimeout(r, wait));
+            await new Promise(r => this.setTimeout(r, wait));
         }
         this.log(`restart USB remote port via web API: ${reason}`);
         this._lastRestart = Date.now();
@@ -308,9 +308,9 @@ class AuraBridge {
                 let alive = true;
                 try { await this.soap('GetListInfo', {}); } catch (e) { alive = false; }
                 if (!alive) break;
-                await new Promise(r => setTimeout(r, 1000));
+                await new Promise(r => this.setTimeout(r, 1000));
             }
-            await new Promise(r => setTimeout(r, 2000));
+            await new Promise(r => this.setTimeout(r, 2000));
             await web.setAura({ enabled: '1' });
             this.log('USB-Fernanschluss wieder eingeschaltet');
         } finally {
@@ -379,7 +379,7 @@ class AuraBridge {
             if (!this.stopped) {
                 this.adapter.setState('info.connection', false, true);
                 this.adapter.setState('info.status', 'waiting for device...', true);
-                await new Promise(r => { this.reconnectTimer = setTimeout(r, 5000); });
+                await new Promise(r => { this.reconnectTimer = this.setTimeout(r, 5000); });
             }
         }
     }
@@ -440,7 +440,7 @@ class AuraBridge {
         this.sock.write(hello());
         // ConnectDevice muss vom selben IPv4 kommen wie die TCP-Verbindung;
         // 300 ms warten stellt sicher, dass die Box die TCP-Verbindung geparkt hat.
-        await new Promise(r => setTimeout(r, 300));
+        await new Promise(r => this.setTimeout(r, 300));
         for (let attempt = 0; attempt < 5; attempt++) {
             try {
                 await this.soap('ConnectDevice', { NewDeviceHandle: dev.handle });
@@ -448,10 +448,10 @@ class AuraBridge {
             } catch (e) {
                 if (attempt === 4) throw e;
                 this.log(`ConnectDevice Versuch ${attempt + 1} fehlgeschlagen (${e.message.slice(0, 60)}), Retry in ${(attempt + 1) * 2}s`);
-                await new Promise(r => setTimeout(r, (attempt + 1) * 2000));
+                await new Promise(r => this.setTimeout(r, (attempt + 1) * 2000));
             }
         }
-        const ack = await Promise.race([ackP, new Promise((_, rej) => setTimeout(() => rej(new Error('HELLO-ACK timeout')), 10000))]);
+        const ack = await Promise.race([ackP, new Promise((_, rej) => this.setTimeout(() => rej(new Error('HELLO-ACK timeout')), 10000))]);
         if (ack.status !== 0 || ack.raw.length < 36) throw new Error(`unexpected hello ack (status=${ack.status}, len=${ack.raw.length})`);
         const maxOut = Math.min(ack.raw.readUInt16LE(32) || 4096, 8192);
         this.maxCtrl = ack.raw.readUInt16LE(34) || 255;
@@ -459,10 +459,10 @@ class AuraBridge {
 
         this.layout = await this.readLayout();
         await this.reader.request(this.send(setConfig(TAG_SETUP + 1, 1)), T_SET_CONFIG | REPLY, 5000).catch(() => {});
-        await new Promise(r => setTimeout(r, 300));
+        await new Promise(r => this.setTimeout(r, 300));
         for (const [tag, ep] of [[TAG_SETUP + 2, this.layout.epOut], [TAG_SETUP + 3, this.layout.epIn]]) {
             this.sock.write(epReset(tag, ep));
-            await new Promise(r => setTimeout(r, 200));
+            await new Promise(r => this.setTimeout(r, 200));
         }
         await this.lineSetup();
         this.stats.sessions++;
@@ -473,7 +473,7 @@ class AuraBridge {
         this.log(`Bridge ready on port ${Number(this.cfg.listenPort) || 9100}`);
 
         // health monitor
-        this.healthTimer = setInterval(() => this.healthCheck(), 10000);
+        this.healthTimer = this.setInterval(() => this.healthCheck(), 10000);
         // wait until socket closes
         await new Promise(res => { this.sock.once('close', res); this._sessionEnd = res; });
     }

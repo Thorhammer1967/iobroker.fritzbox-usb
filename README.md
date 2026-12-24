@@ -32,3 +32,17 @@ serial:
 ## License
 
 MIT — see [LICENSE](LICENSE). Protocol implementation based on novag/ha-fritzbox-usb-bridge.
+
+## Changelog
+
+### 0.3.0
+- ioBroker review compliance: English log/status texts, i18n admin labels, connectionType=local, node>=22, registerUsedResource for TCP port, English README
+
+### 0.2.2
+- npm publish retry (staging conflict resolved)
+
+### 0.2.1
+- npm publish retry (staging conflict resolved)
+
+### 0.2.0
+- Auto-recovery via FRITZ!Box web API (AURA toggle), encrypted native password, ConnectDevice retry with backoff, SOAP fault handling, TCP 9100 listener (9000 is ioBroker-internal), restart counter
