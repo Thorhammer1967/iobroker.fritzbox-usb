@@ -1,7 +1,7 @@
 {
   "name": "iobroker.fritzbox-usb",
-  "version": "0.3.0",
-  "description": "FRITZ!Box USB-Fernanschluss (AURA) als lokaler TCP-Port \u2014 basierend auf novag/ha-fritzbox-usb-bridge (MIT)",
+  "version": "0.4.0",
+  "description": "FRITZ!Box USB-Fernanschluss (AURA) als lokaler TCP-Port — basierend auf novag/ha-fritzbox-usb-bridge (MIT)",
   "author": "Thorhammer1967 <junk-alles@t-online.de>",
   "license": "MIT",
   "main": "main.js",

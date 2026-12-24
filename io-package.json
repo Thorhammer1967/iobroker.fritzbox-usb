@@ -1,7 +1,7 @@
 {
   "common": {
     "name": "fritzbox-usb",
-    "version": "0.3.0",
+    "version": "0.4.0",
     "desc": {
       "en": "Exposes a USB device connected to the FRITZ!Box USB remote port (AURA) as a local TCP port. Based on novag/ha-fritzbox-usb-bridge (MIT).",
       "de": "Stellt ein USB-Gerät am FRITZ!Box USB-Fernanschluss (AURA) als lokalen TCP-Port bereit. Basierend auf novag/ha-fritzbox-usb-bridge (MIT).",
@@ -102,6 +102,10 @@
         "pl": "ioBroker review compliance: English log/status texts, i18n admin labels, connectionType=local, node>=22, registerUsedResource for TCP port, English README",
         "uk": "ioBroker review compliance: English log/status texts, i18n admin labels, connectionType=local, node>=22, registerUsedResource for TCP port, English README",
         "zh-cn": "ioBroker review compliance: English log/status texts, i18n admin labels, connectionType=local, node>=22, registerUsedResource for TCP port, English README"
+      },
+      "0.4.0": {
+        "en": "Repository checker fixes: i18n translations (11 languages), full MIT license, GitHub workflow, package.json schema compliance, jsonConfig panel structure, node: requires, this.setTimeout/this.setInterval",
+        "de": "Repochecker-Fixes: i18n Übersetzungen (11 Sprachen), voller MIT-Text, GitHub Workflow, package.json Schema-konform, jsonConfig Panel-Struktur, node:-Requires, this.setTimeout/this.setInterval"
       }
     },
     "extIcon": "https://raw.githubusercontent.com/Thorhammer1967/iobroker.fritzbox-usb/master/admin/fritzbox-usb.svg",

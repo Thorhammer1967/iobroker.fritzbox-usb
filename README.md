@@ -35,6 +35,9 @@ MIT — see [LICENSE](LICENSE). Protocol implementation based on novag/ha-fritzb
 
 ## Changelog
 
+### 0.4.0
+- Repository checker fixes: i18n translations (11 languages), full MIT license, GitHub test-and-release workflow, package.json schema compliance, jsonConfig panel structure, `node:` requires, `this.setTimeout`/`this.setInterval`
+
 ### 0.3.0
 - ioBroker review compliance: English log/status texts, i18n admin labels, connectionType=local, node>=22, registerUsedResource for TCP port, English README
 
